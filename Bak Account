@@ -1,0 +1,106 @@
+import java.util.Scanner;
+
+class BankAccount {
+    private String accountNumber;
+    private double balance;
+    private String holderName;
+    private String pin;
+    private static final int SECRET_KEY = 123;
+
+    BankAccount(String accountNumber, String holderName, double balance, String pin) {
+        this.accountNumber = accountNumber;
+        this.holderName = holderName;
+        this.balance = balance;
+        this.pin = pin;
+    }
+
+    public double getBalance(String pin) {
+        if (this.pin.equals(pin)) {
+            return balance;
+        } else {
+            System.out.println("Incorrect PIN!");
+            return -1;
+        }
+    }
+
+    public static String encryptAmount(double amount) {
+        double enc = amount + SECRET_KEY;
+        return String.valueOf(enc);
+    }
+
+    public static double decryptAmount(String a) {
+        double dec = Double.parseDouble(a) - SECRET_KEY;
+        return dec;
+    }
+
+    public void deposit(String a, String pin) {
+        if (this.pin.equals(pin)) {
+            double am = decryptAmount(a);
+            balance += am;
+            System.out.println("Deposited: " + am + ", New Balance: " + balance);
+        } else {
+            System.out.println("Incorrect PIN!");
+        }
+    }
+
+    public void withdraw(String a, String pin) {
+        if (this.pin.equals(pin)) {
+            double am = decryptAmount(a);
+            if (balance >= am) {
+                balance -= am;
+                System.out.println("Withdrawn: " + am + ", New Balance: " + balance);
+            } else {
+                System.out.println("Insufficient balance!");
+            }
+        } else {
+            System.out.println("Incorrect PIN!");
+        }
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        BankAccount b = new BankAccount("12345", "Shivam", 5000, "4321");
+        int ch;
+        do {
+            System.out.println("\n1. Deposit");
+            System.out.println("2. Withdraw");
+            System.out.println("3. Check Balance");
+            System.out.println("4. Exit");
+            ch = sc.nextInt();
+            switch (ch) {
+                case 1:
+                    System.out.print("Enter amount to deposit: ");
+                    double dep = sc.nextDouble();
+                    System.out.print("Enter PIN: ");
+                    String dpin = sc.next();
+                    String edep = BankAccount.encryptAmount(dep);
+                    b.deposit(edep, dpin);
+                    break;
+                case 2:
+                    System.out.print("Enter amount to withdraw: ");
+                    double wd = sc.nextDouble();
+                    System.out.print("Enter PIN: ");
+                    String wpin = sc.next();
+                    String ewd = BankAccount.encryptAmount(wd);
+                    b.withdraw(ewd, wpin);
+                    break;
+                case 3:
+                    System.out.print("Enter PIN: ");
+                    String bpin = sc.next();
+                    double bal = b.getBalance(bpin);
+                    if (bal >= 0) {
+                        System.out.println("Balance: " + bal);
+                    }
+                    break;
+                case 4:
+                    System.out.println("Exiting...");
+                    break;
+                default:
+                    System.out.println("Invalid choice");
+            }
+        } while (ch != 4);
+        sc.close();
+    }
+}
